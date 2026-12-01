@@ -1,0 +1,24 @@
+# 1098 field map (Mortgage Interest Statement) -> otherIncome[] (form: 1098)
+# Seen in real uploads Nov 30 2026 (2 in one client folder) - previously 'no_map'.
+
+form: 1098
+schema_target: otherIncome[]
+fields:
+  payer:
+    from: "LENDER'S name (the recipient of the payments, left panel)"
+    validate: { type: string, required: false }
+  amount:
+    from: "Box 1 - Mortgage interest received from payer/borrower"
+    validate: { type: cents, min: 0, required: true }
+  outstandingPrincipal:
+    from: "Box 2 - Outstanding mortgage principal as of 01/31. If blank, return null."
+    validate: { type: cents, min: 0 }
+  propertyTaxes:
+    from: "Box 10 - Other: property taxes paid by the lender from escrow. If blank, return null."
+    validate: { type: cents, min: 0 }
+
+sanity_rules:
+  - field: amount
+    rule: "amount > 0 expected for a real 1098; 0 or unreadable -> unresolved (WARN)"
+  - field: outstandingPrincipal
+    rule: "outstandingPrincipal should dwarf amount (a mortgage vs a year of interest); if not -> WARN misread"
