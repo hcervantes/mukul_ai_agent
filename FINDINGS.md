@@ -1,0 +1,11 @@
+# MukulAI — FINDINGS
+
+## F8 — Phase 1 E2E: upload → TaxAct entry report, VERIFIED (Nov 30, 2026)
+
+- Full loop proven on mukulai-box1: Spaces object under documents/{userId}/{taxYear}/{id} → poll_worker --once → per-page classify/extract/validate (process_bundle.py) → TaxAct entry report (report_builder.py) written to reports/{userId}/{taxYear}/{id}.html (+ .json bundle).
+- New modules this phase: pipeline/process_bundle.py (page-unit bundle), pipeline/report_builder.py (TaxAct entry-order sheet, inline flags, manual-review section), pipeline/poll_worker.py (poll, SQLite idempotency, 3-attempt retry, reports/-only writes; portal objects never moved).
+- Deployment: systemd mukulai-worker.service, enabled, EnvironmentFile=.worker.env (chmod 600, gitignored), venv python path, Restart=always/30s, After=ollama.service.
+- Credentials: DO Spaces keys are SCOPED per key: key-mukulai-box (worker) vs key-bgc-upload (portal). Read-only key can't upload reports — worker needs write.
+- State DB at repo root: worker_state.db (jobs table, status done/error/failed_permanent).
+- Gotchas: env exports don't survive new shells (use .worker.env + set -a); heredocs mangle when pasted from chat — prefer python -c one-liners for remote ops.
+- Next: portal-side E2E (real upload through mybgctax.com → confirm → reports/), staff report-visibility page, W-2 boxes 4/6 field map, eval corpus.
