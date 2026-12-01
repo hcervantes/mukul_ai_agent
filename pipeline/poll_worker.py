@@ -39,7 +39,9 @@ from process_bundle import process_file
 from report_builder import render_report
 
 IGNORED_PREFIXES = ("pending/", "returns/", "receipts/", "reports/", "errors/")
-DOC_SUFFIXES = {".pdf", ".png", ".jpg", ".jpeg"}
+# NOTE: portal object keys are extensionless cuids/UUIDs (documents/{userId}/{taxYear}/{id})
+# - the suffix filter from v1 is GONE and was a real bug: it silently skipped every
+# real portal upload. The portal's confirm flow already guarantees allowed MIME types.
 MAX_ATTEMPTS = 3
 
 
@@ -85,8 +87,6 @@ def list_new_documents(client, bucket, prefix):
             if key.endswith("/"):
                 continue
             if any(key.startswith(p) for p in IGNORED_PREFIXES):
-                continue
-            if Path(key).suffix.lower() not in DOC_SUFFIXES:
                 continue
             yield key
 
