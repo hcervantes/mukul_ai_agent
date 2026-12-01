@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""process_bundle.py - turn one uploaded file into a validated extraction bundle.
+
+The unit of classification is the PAGE (finding F1): every page of a client
+upload is classified independently, then extracted with the field map chosen
+BY the classification output (finding F5: never assume the form type).
+Low-confidence / 'other' pages produce no extraction at all.
+
+The bundle this emits is the single input for report_builder.py:
+{
+  "sourceKey": ..., "file": ..., "processedAt": ...,
+  "pages": [ {page, classification, confidence, extraction, validationIssues, status} ],
+  "formCounts": {...}
+}
+
+Usage:
+  python pipeline/process_bundle.py <file> [--dpi N] [--out bundle.json]
+"""
+
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from run_page import (
+    CLASSIFY_PROMPT, EXTRACT_PROMPT, DEFAULT_DPI, MAP_FOR_CATEGORY,
+    MIN_CONFIDENCE, VISION_MODEL, call_model, page_to_b64, validate_fragment,
+)
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+def load_field_map(stem: str) -> dict:
+    return yaml.safe_load((REPO / "field_maps" / f"{stem}.yaml").read_text())
+
+
+def process_page(img: str) -> dict:
+    """Classify one page image, then extract if confident and mapped."""
+    classification = call_model(
+        VISION_MODEL,
+        [{"role": "system", "content": CLASSIFY_PROMPT.read_text()},
+         {"role": "user", "content": "Classify this document.", "images": [img]}],
+    )
+    category = str(classification.get("category", "other")).strip()
+    confidence = float(classification.get("confidence", 0) or 0)
+    page = {
+        "classification": classification,
+        "category": category,
+        "confidence": confidence,
+        "extraction": None,
+        "validationIssues": [],
+        "status": "classified_only",
+    }
+
+    if category not in MAP_FOR_CATEGORY:
+        page["status"] = "no_map"
+        return page
+    if category == "other" or confidence < MIN_CONFIDENCE:
+        page["status"] = "refused_low_confidence"
+        return page
+
+    field_map = load_field_map(MAP_FOR_CATEGORY[category])
+    schema_hint = {f: (s or {}).get("from") or f for f, s in field_map["fields"].items()}
+    user_content = (
+        f"Extract the {category} fields from this image. "
+        "Return JSON with exactly these keys (values or null): "
+        + json.dumps(schema_hint)
+        + '. Additionally include "unresolvedFields": {name: partial reading} '
+        "for anything visible but illegible."
+    )
+    extraction = call_model(
+        VISION_MODEL,
+        [{"role": "system", "content": EXTRACT_PROMPT.read_text()},
+         {"role": "user", "content": user_content, "images": [img]}],
+    )
+    unresolved = extraction.pop("unresolvedFields", {})
+    clean, issues = validate_fragment(extraction, field_map)
+    page["extraction"] = {**clean, "unresolvedFields": unresolved}
+    page["validationIssues"] = issues
+    page["status"] = "extracted"
+    return page
+
+
+def process_file(path: Path, dpi: int = DEFAULT_DPI, source_key: str | None = None) -> dict:
+    """Full bundle for one file: every page classified, extracted, validated."""
+    import pymupdf
+
+    if path.suffix.lower() in {".png", ".jpg", ".jpeg"}:
+        total = 1
+    else:
+        total = pymupdf.open(str(path)).page_count
+
+    pages = []
+    for pno in range(1, total + 1):
+        img, _ = page_to_b64(path, pno, dpi)
+        result = process_page(img)
+        result["page"] = pno
+        pages.append(result)
+        print(f"[bundle] page {pno}/{total}: {result['category']} "
+              f"@ {result['confidence']:.2f} -> {result['status']}", flush=True)
+
+    form_counts = {}
+    for p in pages:
+        if p["status"] == "extracted":
+            form_counts[p["category"]] = form_counts.get(p["category"], 0) + 1
+
+    return {
+        "sourceKey": source_key,
+        "file": path.name,
+        "processedAt": datetime.now(timezone.utc).isoformat(),
+        "pages": pages,
+        "formCounts": form_counts,
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("file")
+    ap.add_argument("--dpi", type=int, default=DEFAULT_DPI)
+    ap.add_argument("--out", default=None, help="write the bundle JSON to this path")
+    args = ap.parse_args()
+
+    path = Path(args.file)
+    if not path.exists():
+        print(f"missing file: {path}")
+        return 2
+
+    bundle = process_file(path, args.dpi)
+    text = json.dumps(bundle, indent=2)
+    if args.out:
+        Path(args.out).write_text(text)
+        print(f"[bundle] wrote {args.out}")
+    else:
+        print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
