@@ -43,6 +43,12 @@ ENTRY_ORDER = {
         ("amount", "Box 1 - Interest income", "cents"),
         ("federalWithholding", "Box 4 - Federal income tax withheld", "cents"),
     ],
+    "1098": [
+        ("payer", "Lender's name", "text"),
+        ("amount", "Box 1 - Mortgage interest received", "cents"),
+        ("outstandingPrincipal", "Box 2 - Outstanding principal (01/31)", "cents"),
+        ("propertyTaxes", "Box 10 - Property taxes paid from escrow", "cents"),
+    ],
     "SSA-1099": [
         ("payer", "Payer's name", "text"),
         ("amount", "Box 5 - Net benefits", "cents"),
