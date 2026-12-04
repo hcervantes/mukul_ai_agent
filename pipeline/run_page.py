@@ -126,6 +126,14 @@ def validate_fragment(fragment: dict, field_map: dict):
     fw = clean.get("federalWithholding")
     if wages and fw and fw > 0.6 * wages:
         issues.append(f"SANITY: federalWithholding {fw} > 60% of {wages} -> unresolved (WARN)")
+    ssWages_ = clean.get("ssWages")
+    ssTax = clean.get("ssTax")
+    if ssWages_ and ssTax is not None and abs(ssTax - round(ssWages_ * 0.062)) > 100:
+        issues.append(f"SANITY: ssTax {ssTax} != 6.2% of ssWages {ssWages_} -> unresolved (WARN)")
+    medWages = clean.get("medicareWages")
+    medTax = clean.get("medicareTax")
+    if medWages and medTax is not None and abs(medTax - round(medWages * 0.0145)) > 100:
+        issues.append(f"SANITY: medicareTax {medTax} != 1.45% of medicareWages {medWages} -> unresolved (WARN)")
     state = clean.get("state")
     stw = clean.get("stateWithholding")
     if stw and not state:

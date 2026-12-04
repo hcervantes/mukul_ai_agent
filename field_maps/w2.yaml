@@ -20,8 +20,14 @@ fields:
   ssWages:
     from: "Box 3 - Social security wages"
     validate: { type: cents, min: 0 }
+  ssTax:
+    from: "Box 4 - Social security tax withheld"
+    validate: { type: cents, min: 0 }
   medicareWages:
     from: "Box 5 - Medicare wages and tips"
+    validate: { type: cents, min: 0 }
+  medicareTax:
+    from: "Box 6 - Medicare tax withheld"
     validate: { type: cents, min: 0 }
   state:
     from: "Box 15 state code (e.g. OH). If box 15 is blank or absent, return null - do not invent a state."
@@ -38,6 +44,10 @@ sanity_rules:
     rule: "federalWithholding must not exceed 60% of wages; else -> unresolved (WARN)"
   - field: medicareWages
     rule: "medicareWages < ssWages is possible when wages exceed the SS wage cap; flag WARN, do not auto-fail"
+  - field: ssTax
+    rule: "ssTax must equal ssWages * 6.2% (to the cent); divergence is a misread -> unresolved (WARN)"
+  - field: medicareTax
+    rule: "medicareTax must equal medicareWages * 1.45% (to the cent); divergence is a misread -> unresolved (WARN)"
   - field: stateWithholding
     rule: "if stateWithholding > 0 then state and stateWages are required; else -> unresolved (BLOCK)"
   - field: stateWages
