@@ -6,10 +6,16 @@ upload is classified independently, then extracted with the field map chosen
 BY the classification output (finding F5: never assume the form type).
 Low-confidence / 'other' pages produce no extraction at all.
 
+Pages WITHOUT a field map (IRS letters, receipts, spreadsheets, prior
+returns, ...) get a SUMMARY instead: a preparer-oriented description of what
+the page contains. A summary is description, never extraction - it does not
+feed keyed entry, it orients the staff member opening the report.
+
 The bundle this emits is the single input for report_builder.py:
 {
   "sourceKey": ..., "file": ..., "processedAt": ...,
-  "pages": [ {page, classification, confidence, extraction, validationIssues, status} ],
+  "pages": [ {page, classification, confidence, extraction,
+              validationIssues, summary, status} ],
   "formCounts": {...}
 }
 
@@ -32,14 +38,24 @@ from run_page import (
 )
 
 REPO = Path(__file__).resolve().parent.parent
+SUMMARIZE_PROMPT = REPO / "prompts" / "summarize.txt"
 
 
 def load_field_map(stem: str) -> dict:
     return yaml.safe_load((REPO / "field_maps" / f"{stem}.yaml").read_text())
 
 
+def summarize_page(img: str) -> dict:
+    """Describe an unmapped page for staff. Description, not extraction."""
+    return call_model(
+        VISION_MODEL,
+        [{"role": "system", "content": SUMMARIZE_PROMPT.read_text()},
+         {"role": "user", "content": "Describe this document page for the preparer.", "images": [img]}],
+    )
+
+
 def process_page(img: str) -> dict:
-    """Classify one page image, then extract if confident and mapped."""
+    """Classify one page image, then extract (or summarize) as appropriate."""
     classification = call_model(
         VISION_MODEL,
         [{"role": "system", "content": CLASSIFY_PROMPT.read_text()},
@@ -53,14 +69,24 @@ def process_page(img: str) -> dict:
         "confidence": confidence,
         "extraction": None,
         "validationIssues": [],
+        "summary": None,
         "status": "classified_only",
     }
 
+    needs_summary = False
     if category not in MAP_FOR_CATEGORY:
         page["status"] = "no_map"
-        return page
-    if category == "other" or confidence < MIN_CONFIDENCE:
+        needs_summary = True
+    elif category == "other" or confidence < MIN_CONFIDENCE:
         page["status"] = "refused_low_confidence"
+        needs_summary = True
+    if not needs_summary:
+        pass  # fall through to extraction below
+    else:
+        try:
+            page["summary"] = summarize_page(img)
+        except Exception as e:  # summary is best-effort; never blocks the bundle
+            page["summary"] = {"error": f"summary failed: {e}"}
         return page
 
     field_map = load_field_map(MAP_FOR_CATEGORY[category])
