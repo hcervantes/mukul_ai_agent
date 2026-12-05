@@ -38,3 +38,11 @@
 - Input: payer's summary list of all 1099s issued (1096-style transmittal, one page). Classifier: 1099-NEC (0.95). Correct answer: "other" — nothing keyable; a transmittal is not a form instance.
 - Why it matters: high-confidence wrong classification routes an unkeyable page into a field map, inviting extraction hallucination on a summary page (amounts printed on a 1096 are TOTALS, not the payer's per-recipient amounts — extracting would key wrong numbers).
 - Mitigation applied: classify prompt now names transmittals/summary sheets as "other" (commit 0d4f21). Re-tested on this document: STILL 1099-NEC (0.95) — the clause was not enough for this page; the sheet apparently presents form-like content strongly enough to override prose guidance. Standing miss (cls 8/9 on family_02 is the honest number). Next options: few-shot example in the prompt (a transmittal and its correct "other" label), or a post-classify guard rule (page with form category but zero extractable per-recipient fields downgrades to "other").
+
+## F12 - Localities rows crashed report_builder: KeyError 'flag' (production incident, Dec 5)
+
+- W-2s with boxes 18-20 populated built rows with keys "shown"/"flagged"/"unresolved", but the render loop reads "value"/"flag" -> KeyError 'flag' after successful extraction, on every W-2 with local wages. 4 real client bundles failed 3 attempts each and parked as failed_permanent.
+- Fixed (421f62): locality rows use the same {"label","value","flag"} shape as all other rows.
+- Lesson 1: row schema in field_rows is an implicit contract with render_form; adding a new "kind" needs the row keys checked against the render loop, not just against the eval harness (synthetic + family sets have no localities populated, so Phase 0 was green while prod was red - eval blind spot, add a synthetic W-2 with boxes 18-20 filled).
+- Lesson 2: failed_permanent does not self-heal on code fix; must requeue jobs in worker_state.db.
+- Lesson 3: worker failure messages should include the traceback, not just the exception repr (bare 'flag' cost an afternoon of guessing).
