@@ -41,6 +41,9 @@ ENTRY_ORDER = {
         ("payer", "Payer's name", "text"),
         ("amount", "Box 1 - Nonemployee compensation", "cents"),
         ("federalWithholding", "Box 4 - Federal income tax withheld", "cents"),
+        ("state", "Box 6 - State", "code"),
+        ("stateWages", "Box 7 - State income", "cents"),
+        ("stateWithholding", "Box 5 - State tax withheld", "cents"),
     ],
     "1099-INT": [
         ("payer", "Payer's name", "text"),

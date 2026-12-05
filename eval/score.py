@@ -28,14 +28,14 @@ from pathlib import Path
 MONEY_BY_FORM = {
     "W-2": ["wages", "federalWithholding", "ssWages", "ssTax",
             "medicareWages", "medicareTax", "stateWages", "stateWithholding"],
-    "1099-NEC": ["amount", "federalWithholding"],
+    "1099-NEC": ["amount", "federalWithholding", "stateWages", "stateWithholding"],
     "1099-INT": ["amount", "federalWithholding"],
     "SSA-1099": ["amount", "federalWithholding"],
     "1098": ["amount", "outstandingPrincipal", "propertyTaxes", "federalWithholding"],
 }
 STRING_BY_FORM = {
     "W-2": ["employerName", "ein", "state", "employerStateId"],
-    "1099-NEC": ["payer"], "1099-INT": ["payer"],
+    "1099-NEC": ["payer", "state"], "1099-INT": ["payer"],
     "SSA-1099": ["payer"], "1098": ["payer"],
 }
 

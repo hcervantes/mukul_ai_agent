@@ -12,6 +12,15 @@ fields:
   federalWithholding:
     from: "Box 4 - Federal income tax withheld"
     validate: { type: cents, min: 0 }
+  state:
+    from: "Box 6 state abbreviation (e.g. MO). If absent, return null - do not invent one."
+    validate: { type: state_code, length: 2, required: false }
+  stateWages:
+    from: "Box 7 state income. If absent, return null - do not reuse box 1's amount."
+    validate: { type: cents, min: 0 }
+  stateWithholding:
+    from: "Box 5 state tax withheld. If absent or blank, return null."
+    validate: { type: cents, min: 0 }
 
 sanity_rules:
   - field: amount
