@@ -18,3 +18,23 @@
 - Trust result: 0 inventions on blank-state W-2s — the pipeline leaves blank what is blank (the F5 discipline, now measured).
 - Gotchas fixed en route: gold_photo shallow-copy double-append; pymupdf import; gitignore now deny-by-default for real gold sheets (eval/gold/* allowlists synthetic_* only — future family_*.json contains client data).
 - Next on this track: sanitized REAL family documents as a third set (owner redaction time, not code). Synthetic 100% must never appear in customer-facing claims.
+
+## F10 - Real-document baseline: two family sets (phone photos, HEIC->jpg)
+
+- Sets: family_01 (2 W-2s incl. OH localities boxes 18-20, 1099-NEC $887K), family_02 (1099-NEC w/ state boxes 5-7, 4 IRS letters, 3 spreadsheets). Difficulty tag "real"; results NEVER blended with synthetic.
+- Headline trust metric: **0 invented fields on real client documents** across both sets. Blank/zero boxes stayed empty; no hallucinated SSNs/employers/amounts. The F5 discipline held on real photos.
+- Field accuracy (post map-fixes): family_01 ~30/31 (sole miss: 1-cent medicareTax, paper-vs-model arbitration pending), family_02 6/6 (100%). Classification: family_01 3/3; family_02 8/9 — see F11.
+- Real-world misses that synthetic could not catch, both fixed in maps (commit 816c28b):
+  1. Payer address bleed: model returned payer NAME + full mailing address block. Fix: name-only clause added to all four 1099-family maps (W-2 map already had it).
+  2. Printed $0.00 read as null: NEC box 4 printed 0.00, model returned null (absent). Fix: "a printed zero is a value" rule on withholding fields.
+- Process findings (eval-harness lessons, keep visible):
+  - Version skew: banked results go stale when field maps change — scorer demands new fields, old records have none. Reprocess a set's results after any map change touching it (rm eval/results/<set>/*.json; runner reprocesses only missing pages).
+  - A placeholder category in gold ("<WHAT IT ACTUALLY IS>") sailed through preflight (which checks files, not category vocabulary) and scored as a classification miss. Category strings are scored by exact ==; preflight only validates filenames.
+  - Gold-sheet realism worked as designed: local wage bases that don't sum to box 1 (correct, not fixed), $0.00 vs blank distinction exercised, two-family household W-2s.
+- Next: W-2 box 15 state ID + NEC boxes 5-7 are now map-complete for OH practice; remaining known gap is 1099-INT/SSA state boxes (untested on real docs).
+
+## F11 - Classifier calls 1099 transmittal cover sheet "1099-NEC" at 0.95 confidence
+
+- Input: payer's summary list of all 1099s issued (1096-style transmittal, one page). Classifier: 1099-NEC (0.95). Correct answer: "other" — nothing keyable; a transmittal is not a form instance.
+- Why it matters: high-confidence wrong classification routes an unkeyable page into a field map, inviting extraction hallucination on a summary page (amounts printed on a 1096 are TOTALS, not the payer's per-recipient amounts — extracting would key wrong numbers).
+- Mitigation: classify prompt should name transmittals/summary cover sheets explicitly as "other"; the no-map safety net (letter refusal) does not apply here since NEC HAS a map. Owner: classify prompt update; re-run family_02 to confirm.
