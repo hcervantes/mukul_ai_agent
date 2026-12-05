@@ -84,11 +84,11 @@ def field_rows(page):
             for entry in (v or []):
                 rows.append({
                     "label": f"Box 18/19/20 - {entry.get('locality', '?')} (local wages / tax)",
-                    "shown": f"{dollars(entry.get('localWages'))} / {dollars(entry.get('localTax'))}",
-                    "flagged": False, "unresolved": "",
+                    "value": f"{dollars(entry.get('localWages'))} / {dollars(entry.get('localTax'))}",
+                    "flag": "",
                 })
             if not v:
-                rows.append({"label": label, "shown": "(none)", "flagged": False, "unresolved": ""})
+                rows.append({"label": label, "value": "(none)", "flag": ""})
             continue
         if kind == "cents":
             shown = dollars(v)
