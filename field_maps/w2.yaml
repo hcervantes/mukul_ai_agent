@@ -38,6 +38,9 @@ fields:
   stateWithholding:
     from: "Box 17 - State income tax. If box 17 is blank or absent, return null."
     validate: { type: cents, min: 0 }
+  localities:
+    from: "Boxes 18-20 local trio. A W-2 may list SEVERAL municipalities. Return a list with one entry per municipality exactly as printed: [{\"locality\": \"city name as printed in box 20\", \"localWages\": \"box 18 amount\", \"localTax\": \"box 19 amount\"}]. Order them top to bottom as printed. If no local wages appear on the form, return []."
+    validate: { type: localities_list }
 
 sanity_rules:
   - field: federalWithholding
@@ -52,5 +55,7 @@ sanity_rules:
     rule: "if stateWithholding > 0 then state and stateWages are required; else -> unresolved (BLOCK)"
   - field: stateWages
     rule: "stateWages should equal wages (within ~1%); larger divergence is almost always a misread or substitution -> WARN"
+  - field: localities
+    rule: "each entry must have all three of locality/localWages/localTax; an entry missing any is dropped with a WARN. localWages of 0 with localTax > 0 (or vice versa) is inconsistent -> WARN"
   - cross: state-withholding trio
     rule: "if any of state/stateWages/stateWithholding is filled but the others are null, the trio is inconsistent -> unresolved (WARN); an empty box must stay null, never be filled from another box"

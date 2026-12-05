@@ -119,6 +119,23 @@ def validate_fragment(fragment: dict, field_map: dict):
                 issues.append(f"{field}: failed {vtype} ({v!r})")
             elif v:
                 clean[field] = v
+        elif vtype == "localities_list":
+            entries = []
+            for raw in (v or []) if isinstance(v, list) else []:
+                if not isinstance(raw, dict):
+                    issues.append(f"{field}: non-object entry dropped: {raw!r}")
+                    continue
+                name = (raw.get("locality") or "").strip()
+                lw = to_cents(raw.get("localWages"))
+                lt = to_cents(raw.get("localTax"))
+                if not name or lw is None or lt is None:
+                    issues.append(f"{field}: incomplete local entry (need locality/localWages/localTax): {raw!r} -> dropped (WARN)")
+                    continue
+                if (lw == 0) != (lt == 0):
+                    issues.append(f"{field}: {name} wages/tax inconsistent (one zero, other not) -> WARN")
+                entries.append({"locality": name, "localWages": lw, "localTax": lt})
+            if entries:
+                clean[field] = entries
         elif v:
             clean[field] = v
 

@@ -34,6 +34,7 @@ ENTRY_ORDER = {
         ("state", "Box 15 - State", "code"),
         ("stateWages", "Box 16 - State wages", "cents"),
         ("stateWithholding", "Box 17 - State income tax", "cents"),
+        ("__localities__", "Boxes 18-20 - Local wages / tax (per city)", "localities"),
     ],
     "1099-NEC": [
         ("payer", "Payer's name", "text"),
@@ -75,6 +76,16 @@ def field_rows(page):
         unresolved = ex.get("unresolvedFields") or {}
         flagged = field in unresolved
         shown = ""
+        if kind == "localities":
+            for entry in (v or []):
+                rows.append({
+                    "label": f"Box 18/19/20 - {entry.get('locality', '?')} (local wages / tax)",
+                    "shown": f"{dollars(entry.get('localWages'))} / {dollars(entry.get('localTax'))}",
+                    "flagged": False, "unresolved": "",
+                })
+            if not v:
+                rows.append({"label": label, "shown": "(none)", "flagged": False, "unresolved": ""})
+            continue
         if kind == "cents":
             shown = dollars(v)
         elif v is not None:
