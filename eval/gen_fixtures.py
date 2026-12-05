@@ -134,7 +134,7 @@ def render_page(path: Path, drawer):
 
 def degrade(src: Path, dst: Path, rng):
     """Photo-style degradation: rotate, noise, lower contrast, save as PDF page."""
-    import pymupdf as fitz: rasterize the clean PDF, degrade with PIL, wrap back
+    import pymupdf as fitz  # rasterize the clean PDF, degrade with PIL, wrap back
     from PIL import Image, ImageEnhance, ImageFilter
     doc = fitz.open(str(src))
     pix = doc[0].get_pixmap(dpi=150)
