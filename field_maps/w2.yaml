@@ -32,6 +32,9 @@ fields:
   state:
     from: "Box 15 state code (e.g. OH). If box 15 is blank or absent, return null - do not invent a state."
     validate: { type: state_code, length: 2, required: false }
+  employerStateId:
+    from: "Box 15, the employer's state ID number printed after the state code (often labeled 'employer's state ID'). Copy it exactly as printed (letters/digits/hyphens). If none is printed, return null - never reuse the EIN or invent one."
+    validate: { type: string, required: false }
   stateWages:
     from: "Box 16 - State wages. If box 16 is blank or absent, return null. NEVER use box 12 amounts (e.g. code DD) here."
     validate: { type: cents, min: 0 }
@@ -57,5 +60,7 @@ sanity_rules:
     rule: "stateWages should equal wages (within ~1%); larger divergence is almost always a misread or substitution -> WARN"
   - field: localities
     rule: "each entry must have all three of locality/localWages/localTax; an entry missing any is dropped with a WARN. localWages of 0 with localTax > 0 (or vice versa) is inconsistent -> WARN"
+  - field: employerStateId
+    rule: "employerStateId without a state code is inconsistent -> WARN; employerStateId must never equal the EIN"
   - cross: state-withholding trio
     rule: "if any of state/stateWages/stateWithholding is filled but the others are null, the trio is inconsistent -> unresolved (WARN); an empty box must stay null, never be filled from another box"

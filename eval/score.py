@@ -34,7 +34,7 @@ MONEY_BY_FORM = {
     "1098": ["amount", "outstandingPrincipal", "propertyTaxes", "federalWithholding"],
 }
 STRING_BY_FORM = {
-    "W-2": ["employerName", "ein", "state"],
+    "W-2": ["employerName", "ein", "state", "employerStateId"],
     "1099-NEC": ["payer"], "1099-INT": ["payer"],
     "SSA-1099": ["payer"], "1098": ["payer"],
 }

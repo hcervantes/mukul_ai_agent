@@ -32,6 +32,7 @@ ENTRY_ORDER = {
         ("medicareWages", "Box 5 - Medicare wages and tips", "cents"),
         ("medicareTax", "Box 6 - Medicare tax withheld", "cents"),
         ("state", "Box 15 - State", "code"),
+        ("employerStateId", "Box 15 - Employer's state ID", "text"),
         ("stateWages", "Box 16 - State wages", "cents"),
         ("stateWithholding", "Box 17 - State income tax", "cents"),
         ("__localities__", "Boxes 18-20 - Local wages / tax (per city)", "localities"),
