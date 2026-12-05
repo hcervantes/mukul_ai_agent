@@ -134,7 +134,7 @@ def render_page(path: Path, drawer):
 
 def degrade(src: Path, dst: Path, rng):
     """Photo-style degradation: rotate, noise, lower contrast, save as PDF page."""
-    import fitz  # PyMuPDF: rasterize the clean PDF, degrade with PIL, wrap back
+    import pymupdf as fitz: rasterize the clean PDF, degrade with PIL, wrap back
     from PIL import Image, ImageEnhance, ImageFilter
     doc = fitz.open(str(src))
     pix = doc[0].get_pixmap(dpi=150)
@@ -169,32 +169,10 @@ def main():
                   "pages": {}}
     gold_photo = {**gold_clean, "setId": "synthetic_photo", "difficulty": "photo"}
 
-    def make(idx, drawer, gold_item, form):
-        name = f"fixture_{idx:02d}"
-        clean = DOCS / "synthetic_clean" / f"{name}.pdf"
-        render_page(clean, lambda c: drawer(c, rng))
-        photo = DOCS / "synthetic_photo" / f"{name}.pdf"
-        degrade(clean, photo, rng)
-        section = "wageIncome" if form == "W-2" else "otherIncome"
-        if gold_item:
-            bound = {**gold_item, "file": f"{name}.pdf", "page": 1}
-            gold_clean[section].append(bound)
-            gold_photo[section].append(bound)
-        for g in (gold_clean, gold_photo):
-            g["pages"][f"{name}.pdf"] = {"1": form if gold_item else "other"}
-
-    idx = 0
-    for i in range(args.count):
-        idx += 1
-        with_state = i % 2 == 0  # half WITHOUT state lines: gold nulls -> invention test
-        make(idx, lambda c, r, ws=with_state: draw_w2(c, r, ws),
-             "_W2_PENDING_", "W-2")
-        # fill the real item after drawing (draw_w2 returns it)
-    # simpler second pass approach: draw and capture together
+    holder = {}
     gold_clean["wageIncome"].clear()
     gold_photo["wageIncome"].clear()
     idx = 0
-    holder = {}
     for i in range(args.count):
         idx += 1
         with_state = i % 2 == 0
