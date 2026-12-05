@@ -116,7 +116,8 @@ def score_set(set_id, gold, pages):
 
     forms = (gold.get("wageIncome") or []) + (gold.get("otherIncome") or [])
     stats["goldItems"] = len(forms)
-    for item, page in match_items(forms, pages):
+    extracted = [p for p in pages if p.get("status") == "extracted"]  # items only score against extractions
+    for item, page in match_items(forms, extracted):
         if page is None:
             stats["unmatchedItems"].append(item.get("form", "?"))
             continue
@@ -198,7 +199,7 @@ def main() -> int:
     for gold_path in gold_sets:
         gold = json.loads(gold_path.read_text())
         set_id = gold.get("setId", gold_path.stem)
-        pages = [p for p in results.get(set_id, []) if p.get("status") == "extracted"]
+        pages = results.get(set_id, [])  # all pages: classification happens on refused pages too
         stats = score_set(set_id, gold, pages)
         all_stats.append(stats)
         invented_total += stats["invented"]
