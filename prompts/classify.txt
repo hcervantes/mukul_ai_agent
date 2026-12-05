@@ -4,6 +4,12 @@ W-2, 1099-NEC, 1099-INT, 1099-DIV, 1099-R, 1099-MISC, K-1, 1098,
 SSA-1099, brokerage-statement, receipt, prior-return, letter, id, other.
 "letter" covers correspondence and notices (IRS, state tax agency, employers).
 
+A document is a form INSTANCE only if it reports amounts for ONE recipient.
+Transmittal or summary cover sheets (1096, a payer's list of 1099s issued, batch
+summaries, check stubs listing totals) are "other" — their amounts are TOTALS,
+not a recipient's figures, and must never be extracted. Seeing "1099" or
+another form name in large type does NOT make a page that form.
+
 Respond with JSON only: {"category": "...", "confidence": 0.0-1.0, "pages": N}
 If confidence < 0.7, respond {"category": "other", "confidence": ..., "pages": N}.
 No explanations, no markdown, JSON only.
