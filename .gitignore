@@ -6,11 +6,23 @@ __pycache__/
 eval/docs/*
 !eval/docs/.gitkeep
 eval/results/
+# Gold sheets: synthetic fixtures are safe (values generated, not real);
+# REAL-document gold (family_*, etc.) contains client data -> never commit.
+# Deny-by-default with a synthetic allowlist keeps future real sets safe.
+eval/gold/*
+!eval/gold/synthetic_*.json
+!eval/gold/TEMPLATE.md
 # Secrets / service tokens
 .env
+.worker.env
 *.pem
 # Model caches
 .ollama/
 models/
+# Worker state (job ledger + SQLite sidecars)
+worker_state.db
+worker_state.db-wal
+worker_state.db-shm
 # scratch run outputs
 out_*.json
+entry_report.html
