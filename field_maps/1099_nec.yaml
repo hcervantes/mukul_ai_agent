@@ -4,13 +4,13 @@ form: 1099-NEC
 schema_target: otherIncome[]
 fields:
   payer:
-    from: "PAYER'S name, left panel"
+    from: "PAYER'S NAME only, left panel. The name - NOT the street address, P.O. box, city, state, or ZIP that may be printed near it."
     validate: { type: string, required: false }
   amount:
     from: "Box 1 - Nonemployee compensation"
     validate: { type: cents, min: 0, required: true }
   federalWithholding:
-    from: "Box 4 - Federal income tax withheld"
+    from: "Box 4 - Federal income tax withheld. If the box PRINTS 0.00 or 0, return 0 - a printed zero is a value. Return null only if the box is blank/absent."
     validate: { type: cents, min: 0 }
   state:
     from: "Box 6 state abbreviation (e.g. MO). If absent, return null - do not invent one."

@@ -11,7 +11,7 @@ fields:
     from: "Box 1 - Interest income"
     validate: { type: cents, min: 0, required: true }
   federalWithholding:
-    from: "Box 4 - Federal income tax withheld"
+    from: "Box 4 - Federal income tax withheld. If the box PRINTS 0.00 or 0, return 0 - a printed zero is a value. Return null only if the box is blank/absent."
     validate: { type: cents, min: 0 }
 
 sanity_rules:

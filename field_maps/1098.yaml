@@ -5,7 +5,7 @@ form: 1098
 schema_target: otherIncome[]
 fields:
   payer:
-    from: "LENDER'S name (the recipient of the payments, left panel)"
+    from: "Lender's NAME only - NOT the address, city, state, or ZIP."
     validate: { type: string, required: false }
   amount:
     from: "Box 1 - Mortgage interest received from payer/borrower"
