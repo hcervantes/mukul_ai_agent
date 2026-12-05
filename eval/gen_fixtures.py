@@ -167,7 +167,9 @@ def main():
                   "source": "synthetic", "taxYear": 2026,
                   "wageIncome": [], "otherIncome": [],
                   "pages": {}}
-    gold_photo = {**gold_clean, "setId": "synthetic_photo", "difficulty": "photo"}
+    # deep copy: shallow sharing of the lists double-appends into one list
+    gold_photo = {**gold_clean, "setId": "synthetic_photo", "difficulty": "photo",
+                  "wageIncome": [], "otherIncome": [], "pages": {}}
 
     holder = {}
     gold_clean["wageIncome"].clear()
