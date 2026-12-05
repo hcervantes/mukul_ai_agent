@@ -152,6 +152,25 @@ def score_set(set_id, gold, pages):
                 stats["missing"] += 1
                 stats["misses"].append(
                     f"{form}.{key}: gold={gold_v!r} got={actual_v!r}")
+        # localities (W-2 boxes 18-20): repeating group, matched by locality name
+        for g_loc in (item.get("localities") or []):
+            a_locs = extraction.get("localities") or []
+            a_loc = next((a for a in a_locs
+                          if (a.get("locality") or "").strip().upper() == (g_loc.get("locality") or "").strip().upper()), None)
+            if a_loc is None:
+                stats["missing"] += 2
+                stats["misses"].append(
+                    f"{form}.localities[{g_loc.get('locality')}]: locality not extracted")
+            else:
+                for key in ("localWages", "localTax"):
+                    stats["goldFields"] += 1
+                    if a_loc.get(key) == g_loc.get(key):
+                        stats["matched"] += 1
+                    else:
+                        stats["missing"] += 1
+                        stats["misses"].append(
+                            f"{form}.localities[{g_loc.get('locality')}].{key}: "
+                            f"gold={g_loc.get(key)} got={a_loc.get(key)}")
         # unresolved precision: pipeline refused a field gold also lacks
         gold_keys = set(item.keys())
         for key in unresolved:

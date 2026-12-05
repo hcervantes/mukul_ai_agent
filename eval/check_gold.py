@@ -79,6 +79,27 @@ def main() -> int:
             expect = round(item["medicareWages"] * 0.0145)
             if abs(item["medicareTax"] - expect) > 100:
                 problems += warn(f"item {i}: medicareTax {item['medicareTax']} != 1.45% of medicareWages {item['medicareWages']}")
+        locs = item.get("localities") or []
+        if not isinstance(locs, list):
+            problems += fail(f"item {i} ({form}): localities is not a list")
+        else:
+            seen_names = set()
+            for j, loc in enumerate(locs):
+                if not isinstance(loc, dict):
+                    problems += fail(f"item {i} localities[{j}]: not an object")
+                    continue
+                nm = (loc.get("locality") or "").strip()
+                if not nm:
+                    problems += fail(f"item {i} localities[{j}]: missing locality name")
+                if nm.upper() in seen_names:
+                    problems += warn(f"item {i}: duplicate locality {nm!r}")
+                seen_names.add(nm.upper())
+                for key in ("localWages", "localTax"):
+                    v = loc.get(key)
+                    if v is None:
+                        problems += fail(f"item {i} localities[{j}] ({nm}): missing {key} (use 0 if the box reads 0)")
+                    elif not isinstance(v, int):
+                        problems += fail(f"item {i} localities[{j}] ({nm}).{key}: {v!r} is not integer cents")
         f, p = item.get("file"), item.get("page")
         if not f or not p:
             problems += fail(f"item {i} ({form}): missing file/page binding")
