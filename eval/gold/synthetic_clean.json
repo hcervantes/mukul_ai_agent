@@ -1,0 +1,186 @@
+{
+  "setId": "synthetic_clean",
+  "difficulty": "clean",
+  "source": "synthetic",
+  "taxYear": 2026,
+  "wageIncome": [
+    {
+      "form": "W-2",
+      "employerName": "ACME INDUSTRIES LLC",
+      "ein": "13-5614226",
+      "wages": 6511100,
+      "federalWithholding": 666223,
+      "ssWages": 6511100,
+      "ssTax": 403688,
+      "medicareWages": 6511100,
+      "medicareTax": 94411,
+      "state": "OH",
+      "stateWages": 6511100,
+      "stateWithholding": 26240374,
+      "file": "fixture_01.pdf",
+      "page": 1
+    },
+    {
+      "form": "W-2",
+      "employerName": "ACME INDUSTRIES LLC",
+      "ein": "37-4903402",
+      "wages": 10455300,
+      "federalWithholding": 1465853,
+      "ssWages": 10455300,
+      "ssTax": 648229,
+      "medicareWages": 10455300,
+      "medicareTax": 151602,
+      "state": null,
+      "stateWages": null,
+      "stateWithholding": null,
+      "file": "fixture_02.pdf",
+      "page": 1
+    },
+    {
+      "form": "W-2",
+      "employerName": "GLOBAL TECH SYSTEMS INC",
+      "ein": "67-5667265",
+      "wages": 2896200,
+      "federalWithholding": 451462,
+      "ssWages": 2896200,
+      "ssTax": 179564,
+      "medicareWages": 2896200,
+      "medicareTax": 41995,
+      "state": "TX",
+      "stateWages": 2896200,
+      "stateWithholding": 11858254,
+      "file": "fixture_03.pdf",
+      "page": 1
+    },
+    {
+      "form": "W-2",
+      "employerName": "ACME INDUSTRIES LLC",
+      "ein": "21-7374122",
+      "wages": 4265200,
+      "federalWithholding": 494328,
+      "ssWages": 4265200,
+      "ssTax": 264442,
+      "medicareWages": 4265200,
+      "medicareTax": 61845,
+      "state": null,
+      "stateWages": null,
+      "stateWithholding": null,
+      "file": "fixture_04.pdf",
+      "page": 1
+    },
+    {
+      "form": "W-2",
+      "employerName": "ACME INDUSTRIES LLC",
+      "ein": "58-2322047",
+      "wages": 11165700,
+      "federalWithholding": 1220610,
+      "ssWages": 11165700,
+      "ssTax": 692273,
+      "medicareWages": 11165700,
+      "medicareTax": 161903,
+      "state": "NY",
+      "stateWages": 11165700,
+      "stateWithholding": 41671023,
+      "file": "fixture_05.pdf",
+      "page": 1
+    },
+    {
+      "form": "W-2",
+      "employerName": "ACME INDUSTRIES LLC",
+      "ein": "39-2694522",
+      "wages": 8557200,
+      "federalWithholding": 922444,
+      "ssWages": 8557200,
+      "ssTax": 530546,
+      "medicareWages": 8557200,
+      "medicareTax": 124079,
+      "state": null,
+      "stateWages": null,
+      "stateWithholding": null,
+      "file": "fixture_06.pdf",
+      "page": 1
+    },
+    {
+      "form": "W-2",
+      "employerName": "HARBORVIEW MEDICAL GROUP",
+      "ein": "99-2197935",
+      "wages": 12031500,
+      "federalWithholding": 1726494,
+      "ssWages": 12031500,
+      "ssTax": 745953,
+      "medicareWages": 12031500,
+      "medicareTax": 174457,
+      "state": "TX",
+      "stateWages": 12031500,
+      "stateWithholding": 29960931,
+      "file": "fixture_07.pdf",
+      "page": 1
+    },
+    {
+      "form": "W-2",
+      "employerName": "HARBORVIEW MEDICAL GROUP",
+      "ein": "17-4842788",
+      "wages": 3284700,
+      "federalWithholding": 527209,
+      "ssWages": 3284700,
+      "ssTax": 203651,
+      "medicareWages": 3284700,
+      "medicareTax": 47628,
+      "state": null,
+      "stateWages": null,
+      "stateWithholding": null,
+      "file": "fixture_08.pdf",
+      "page": 1
+    }
+  ],
+  "otherIncome": [
+    {
+      "form": "1099-NEC",
+      "payer": "FIRST FIDELITY BANK",
+      "amount": 7099700,
+      "federalWithholding": 0,
+      "file": "fixture_09.pdf",
+      "page": 1
+    },
+    {
+      "form": "1099-INT",
+      "payer": "PINNACLE FINANCIAL SERVICES",
+      "amount": 8074700,
+      "federalWithholding": 80747000,
+      "file": "fixture_10.pdf",
+      "page": 1
+    }
+  ],
+  "pages": {
+    "fixture_01.pdf": {
+      "1": "W-2"
+    },
+    "fixture_02.pdf": {
+      "1": "W-2"
+    },
+    "fixture_03.pdf": {
+      "1": "W-2"
+    },
+    "fixture_04.pdf": {
+      "1": "W-2"
+    },
+    "fixture_05.pdf": {
+      "1": "W-2"
+    },
+    "fixture_06.pdf": {
+      "1": "W-2"
+    },
+    "fixture_07.pdf": {
+      "1": "W-2"
+    },
+    "fixture_08.pdf": {
+      "1": "W-2"
+    },
+    "fixture_09.pdf": {
+      "1": "1099-NEC"
+    },
+    "fixture_10.pdf": {
+      "1": "1099-INT"
+    }
+  }
+}
