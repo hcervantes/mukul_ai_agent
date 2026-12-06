@@ -30,6 +30,7 @@ import sqlite3
 import sys
 import tempfile
 import time
+import traceback
 from pathlib import Path
 
 import boto3
@@ -145,12 +146,13 @@ def run_once(conn, client, bucket, prefix, work_dir, dpi) -> int:
                 print(f"[worker] report -> {rkey}", flush=True)
         except Exception as e:
             final = "failed_permanent" if n >= MAX_ATTEMPTS else "error"
+            trace = traceback.format_exc()
             conn.execute(
                 "INSERT OR REPLACE INTO jobs (key, status, attempts, error, report_key, updated_at) "
                 "VALUES (?, ?, ?, ?, NULL, datetime('now'))",
-                (key, final, n, str(e)[:500]))
+                (key, final, n, trace[-4000:]))
             conn.commit()
-            print(f"[worker] FAILED {key} ({final}): {e}", flush=True)
+            print(f"[worker] FAILED {key} ({final}): {trace}", flush=True)
     return processed
 
 

@@ -5,6 +5,9 @@ SSA-1099, brokerage-statement, receipt, prior-return, letter, id, other.
 "letter" covers correspondence and notices (IRS, state tax agency, employers).
 
 A document is a form INSTANCE only if it reports amounts for ONE recipient.
+A 1096 (transmittal cover sheet for information returns), or any "Payer's
+information return" summary page listing forms ISSUED with totals, is NOT any
+1099 form - it is "other".
 Transmittal or summary cover sheets (1096, a payer's list of 1099s issued, batch
 summaries, check stubs listing totals) are "other" — their amounts are TOTALS,
 not a recipient's figures, and must never be extracted. Seeing "1099" or

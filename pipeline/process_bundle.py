@@ -105,6 +105,32 @@ def process_page(img: str) -> dict:
     )
     unresolved = extraction.pop("unresolvedFields", {})
     clean, issues = validate_fragment(extraction, field_map)
+
+    # F11 guard: a page classified as a form but yielding NO money field is
+    # almost certainly a misrouted sheet (transmittal/summary), not a form
+    # instance. Extracting from it risks keying TOTALS as one client's
+    # amounts. Downgrade to "other" + summary, keep the original call visible.
+    money_keys = [
+        f for f, spec in field_map["fields"].items()
+        if f in clean and clean[f] is not None
+        and (spec or {}).get("kind") in ("cents", "money")
+    ]
+    if not money_keys:
+        page["originalCategory"] = page["category"]
+        page["originalConfidence"] = page["confidence"]
+        page["category"] = "other"
+        page["status"] = "no_map"
+        page["validationIssues"] = [
+            "downgraded: classified as "
+            f"'{page['originalCategory']}' but no keyable amounts found - "
+            "likely a transmittal/summary sheet, routed to manual review"
+        ]
+        try:
+            page["summary"] = summarize_page(img)
+        except Exception as e:
+            page["summary"] = {"error": f"summary failed: {e}"}
+        return page
+
     page["extraction"] = {**clean, "unresolvedFields": unresolved}
     page["validationIssues"] = issues
     page["status"] = "extracted"
