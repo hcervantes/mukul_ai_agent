@@ -113,7 +113,7 @@ def process_page(img: str) -> dict:
     money_keys = [
         f for f, spec in field_map["fields"].items()
         if f in clean and clean[f] is not None
-        and (spec or {}).get("kind") in ("cents", "money")
+        and ((spec or {}).get("validate") or {}).get("type") == "cents"
     ]
     if not money_keys:
         page["originalCategory"] = page["category"]
