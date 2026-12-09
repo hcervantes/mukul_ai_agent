@@ -46,3 +46,11 @@
 - Lesson 1: row schema in field_rows is an implicit contract with render_form; adding a new "kind" needs the row keys checked against the render loop, not just against the eval harness (synthetic + family sets have no localities populated, so Phase 0 was green while prod was red - eval blind spot, add a synthetic W-2 with boxes 18-20 filled).
 - Lesson 2: failed_permanent does not self-heal on code fix; must requeue jobs in worker_state.db.
 - Lesson 3: worker failure messages should include the traceback, not just the exception repr (bare 'flag' cost an afternoon of guessing).
+
+## F13 - Live sideways multi-copy W-2 test (Dec 9): validator catches SSN-as-EIN; localities missed
+
+- Test upload: real-world worst case - W-2 sheet rotated 90 deg with MULTIPLE copies of the same W-2 on one page (Copy 1/2 style employer printout), localities in tiny print at bottom of each copy.
+- WORKED AS DESIGNED: model grabbed the employee SSN (###-##-####) for box b EIN -> EIN pattern validator rejected it -> flagged in report, nothing wrong reached keyed entry. Mechanical validation is the safety net on degraded input.
+- MISSED: two locality entries (boxes 18-20) not extracted - tiny print + rotation + multi-copy layout; model returned empty rather than guessing (safe direction, still a miss).
+- Fixes: ein hint now names box b format/location and forbids the box d SSN; new fields employerAddress + employeeName (Box E); localities hint now instructs multi-copy sheets (read the clearest copy), rotated pages, and "visibly present but blurry -> unresolvedFields, never []".
+- Structural note: composite multi-copy pages are a REAL recurring input class (employer printouts, scanner sheets). Extraction handles them since copies are identical, but localities-print and copy-mixing needs watching. TRUE rotation fix = orientation detection in classify + rotate before extract (backlog).

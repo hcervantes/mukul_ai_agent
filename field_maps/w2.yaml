@@ -48,7 +48,7 @@ fields:
     from: "Box 17 - State income tax. If box 17 is blank or absent, return null."
     validate: { type: cents, min: 0 }
   localities:
-    from: "Boxes 18-20 local trio. A W-2 may list SEVERAL municipalities. Return a list with one entry per municipality exactly as printed: [{\"locality\": \"city name as printed in box 20\", \"localWages\": \"box 18 amount\", \"localTax\": \"box 19 amount\"}]. Order them top to bottom as printed. If no local wages appear on the form, return []."
+    from: "Boxes 18-20 local trio - read these CAREFULLY. A page may contain MULTIPLE COPIES of the same W-2 (Copy B/C/1/2 printed on one sheet, possibly rotated 90 degrees): pick the copy where boxes 18-20 are clearest and read from that ONE copy - all copies show the same numbers. Boxes 18/19/20 are small boxes at the bottom-right of each copy, before the state boxes. A W-2 may list SEVERAL municipalities: return one list entry per municipality exactly as printed, e.g. [{\"locality\": \"city name as printed in box 20\", \"localWages\": \"box 18 amount\", \"localTax\": \"box 19 amount\"}]. Order them top to bottom as printed. If the boxes exist but are too blurry to read, put them in unresolvedFields with your best partial reading - do NOT return [] if localities are visibly present. If truly no local wages appear on the form, return []."
     validate: { type: localities_list }
 
 sanity_rules:
