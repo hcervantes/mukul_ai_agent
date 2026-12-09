@@ -24,6 +24,9 @@ from pathlib import Path
 ENTRY_ORDER = {
     "W-2": [
         ("employerName", "Employer's name", "text"),
+        ("employerAddress", "Employer's address", "text"),
+        ("ein", "Employer identification number (Box B)", "text"),
+        ("employeeName", "Employee's name (Box E)", "text"),
         ("ein", "Employer EIN (box b)", "ein"),
         ("wages", "Box 1 - Wages, tips, other comp.", "cents"),
         ("federalWithholding", "Box 2 - Federal income tax withheld", "cents"),
