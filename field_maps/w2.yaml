@@ -15,7 +15,7 @@ fields:
     from: "Employee's full name as printed in box e (the name/control area of the employee block). The EMPLOYEE'S name - never the employer's name."
     validate: { type: string, required: false }
   ein:
-    from: "Employer Identification Number in box b, in the UPPER-LEFT header area: exactly 9 digits formatted XX-XXXXXXX (2 digits, hyphen, 7 digits). This is NOT the employee's SSN in box d, which is formatted ###-##-#### (3-2-4). Do not use any other number on the form for box b."
+    from: "Employer Identification Number in box b of the W-2 header: exactly 9 digits formatted XX-XXXXXXX (2 digits, hyphen, 7 digits). On sheets with multiple copies of the same W-2, the SAME EIN is printed in box b at the top-left of EVERY copy - read it from the copy where it is clearest. It is NOT the employee's SSN in box d (###-##-####), NOT the ZIP code in the employer's mailing address (#####-####), and not any wage amount. If you can see box b at all, return the number from it."
     validate: { type: ein, pattern: "^[0-9]{2}-[0-9]{7}$", required: false }
   wages:
     from: "Box 1 - Wages, tips, other compensation"
