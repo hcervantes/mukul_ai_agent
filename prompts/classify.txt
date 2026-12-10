@@ -13,6 +13,9 @@ summaries, check stubs listing totals) are "other" — their amounts are TOTALS,
 not a recipient's figures, and must never be extracted. Seeing "1099" or
 another form name in large type does NOT make a page that form.
 
-Respond with JSON only: {"category": "...", "confidence": 0.0-1.0, "pages": N}
-If confidence < 0.7, respond {"category": "other", "confidence": ..., "pages": N}.
+Respond with JSON only: {"category": "...", "confidence": 0.0-1.0, "pages": N, "rotation": 0}
+"rotation" is how many degrees (90, 180, or 270) the image must be rotated
+COUNTERCLOCKWISE so its text reads upright; 0 if the page is already upright.
+Judge orientation from the direction the text faces, not from any single field.
+If confidence < 0.7, respond {"category": "other", "confidence": ..., "pages": N, "rotation": ...}.
 No explanations, no markdown, JSON only.

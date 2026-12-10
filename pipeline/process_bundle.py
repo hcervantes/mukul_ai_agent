@@ -45,6 +45,22 @@ def load_field_map(stem: str) -> dict:
     return yaml.safe_load((REPO / "field_maps" / f"{stem}.yaml").read_text())
 
 
+def rotate_b64(img: str, degrees: int) -> str:
+    """Rotate a base64 image counterclockwise by degrees (F13: sideways scans)."""
+    if not degrees or degrees % 360 == 0:
+        return img
+    import base64
+    import io
+
+    from PIL import Image
+
+    im = Image.open(io.BytesIO(base64.b64decode(img)))
+    im = im.rotate(degrees, expand=True)
+    buf = io.BytesIO()
+    im.save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
 def summarize_page(img: str) -> dict:
     """Describe an unmapped page for staff. Description, not extraction."""
     return call_model(
@@ -63,10 +79,20 @@ def process_page(img: str) -> dict:
     )
     category = str(classification.get("category", "other")).strip()
     confidence = float(classification.get("confidence", 0) or 0)
+    try:
+        rotation = int(classification.get("rotation") or 0)
+    except (TypeError, ValueError):
+        rotation = 0
+    if rotation:
+        try:
+            img = rotate_b64(img, rotation)
+        except Exception as e:  # rotation is best-effort; never block the page
+            print(f"[bundle] rotation failed ({e}); extracting as-is", flush=True)
     page = {
         "classification": classification,
         "category": category,
         "confidence": confidence,
+        "rotationApplied": rotation % 360,
         "extraction": None,
         "validationIssues": [],
         "summary": None,
