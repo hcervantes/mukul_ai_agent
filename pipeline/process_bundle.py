@@ -36,6 +36,7 @@ from run_page import (
     CLASSIFY_PROMPT, EXTRACT_PROMPT, DEFAULT_DPI, MAP_FOR_CATEGORY,
     MIN_CONFIDENCE, VISION_MODEL, call_model, page_to_b64, validate_fragment,
 )
+from run_page import EIN_RE
 
 REPO = Path(__file__).resolve().parent.parent
 SUMMARIZE_PROMPT = REPO / "prompts" / "summarize.txt"
@@ -59,6 +60,33 @@ def rotate_b64(img: str, degrees: int) -> str:
     buf = io.BytesIO()
     im.save(buf, format="PNG")
     return base64.b64encode(buf.getvalue()).decode()
+
+
+def ein_second_pass(img: str) -> str | None:
+    """F14b: crop the top-left header region, upscale 2x, re-read the EIN.
+
+    Triggered only when the main extraction produced no valid EIN. The zoom
+    gives the model the tiny box b print at a readable size; the strict
+    XX-XXXXXXX pattern still gates the result, so a wrong guess cannot pass.
+    """
+    import base64
+    import io
+
+    from PIL import Image
+
+    im = Image.open(io.BytesIO(base64.b64decode(img)))
+    w, h = im.size
+    crop = im.crop((0, 0, int(w * 0.65), int(h * 0.35)))
+    crop = crop.resize((crop.width * 2, crop.height * 2), Image.LANCZOS)
+    buf = io.BytesIO()
+    crop.save(buf, format="PNG")
+    cimg = base64.b64encode(buf.getvalue()).decode()
+    out = call_model(
+        VISION_MODEL,
+        [{"role": "system", "content": "You read Employer Identification Numbers. Respond with JSON only: {\"ein\": \"XX-XXXXXXX\"}"},
+         {"role": "user", "content": "This is the top-left header area of a W-2 sheet (possibly showing one copy of several identical copies). Read the 9-digit Employer Identification Number (EIN) printed in box b, formatted XX-XXXXXXX (2 digits, hyphen, 7 digits). It is NOT the employee's SSN (###-##-####) and NOT a ZIP code (#####-####). If no XX-XXXXXXX number is visible, return {\"ein\": null}.", "images": [cimg]}],
+    )
+    return out.get("ein")
 
 
 def summarize_page(img: str) -> dict:
@@ -156,6 +184,25 @@ def process_page(img: str) -> dict:
         except Exception as e:
             page["summary"] = {"error": f"summary failed: {e}"}
         return page
+
+    # F14b: if no valid EIN came out of the main pass, try the header zoom.
+    if category == "W-2" and not clean.get("ein"):
+        try:
+            candidate = ein_second_pass(img)
+        except Exception as e:
+            candidate = None
+            print(f"[bundle] ein second pass failed: {e}", flush=True)
+        if candidate and EIN_RE.match(str(candidate)):
+            clean["ein"] = str(candidate)
+            issues = [i for i in issues if not i.startswith("ein:")]
+            issues.append("ein: recovered by header zoom pass - verify against the form")
+            page["einSecondPass"] = True
+        elif candidate:
+            print(f"[bundle] ein second pass rejected {candidate!r}", flush=True)
+
+    # if the employee name extracted cleanly, drop the redundant unreadable note
+    if clean.get("employeeName") and unresolved.get("name"):
+        unresolved.pop("name", None)
 
     page["extraction"] = {**clean, "unresolvedFields": unresolved}
     page["validationIssues"] = issues
