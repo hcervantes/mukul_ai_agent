@@ -78,7 +78,9 @@ def field_rows(page):
     rows = []
     for field, label, kind in ENTRY_ORDER[page["category"]]:
         ex = page["extraction"] or {}
-        v = ex.get(field)
+        # ENTRY_ORDER may use display-only names (e.g. "__localities__");
+        # map them to the real extraction key.
+        v = ex.get("localities") if field == "__localities__" else ex.get(field)
         unresolved = ex.get("unresolvedFields") or {}
         flagged = field in unresolved
         shown = ""

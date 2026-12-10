@@ -55,3 +55,10 @@
 - Fixes: ein hint now names box b format/location and forbids the box d SSN; new fields employerAddress + employeeName (Box E); localities hint now instructs multi-copy sheets (read the clearest copy), rotated pages, and "visibly present but blurry -> unresolvedFields, never []".
 - Structural note: composite multi-copy pages are a REAL recurring input class (employer printouts, scanner sheets). Extraction handles them since copies are identical, but localities-print and copy-mixing needs watching.
 - VERIFIED Dec 9 (second live test, same doc): classify now returns "rotation"; bundle rotated 90 before extraction -> BOTH locality entries extracted (Miamisburg, Loveland) that two rounds of hint-tuning could not get. PREPROCESSING BEATS PROMPTING for degraded input (the product lesson). Remaining: EIN now returns NULL instead of a wrong number (honest failure; validator still the net); hint updated to name the every-copy-top-left location and exclude SSN/ZIP. If EIN still nulls on this class, next escalation is a crop-and-zoom second pass on the box b region, not more prose.
+
+## F14 - Report rendered "(none)" for localities that WERE extracted (render-layer bug, Dec 10)
+
+- Symptom: bundle JSON showed both locality entries (Miamisburg, Loveland); the HTML report showed "(none)" for the same run. field_rows looked up ENTRY_ORDER's display name "__localities__" in the extraction, but the extractor writes the key "localities" -> lookup always None.
+- Broken since the localities feature shipped, invisible because eval scores the JSON bundle and never checks the HTML. Same class as F12: the render layer has no eval coverage. eval blind spot #2.
+- Fix: field_rows maps "__localities__" -> "localities" (display-name indirection documented).
+- Lesson: the eval needs an HTML-level smoke check: for a known bundle, assert key fields appear in the rendered report text (string search), so JSON-vs-HTML drift can never ship silently again.
